@@ -6,7 +6,7 @@ let activeTab = '';
 
 async function initApp() {
   const badge = document.getElementById('user-role-badge');
-  badge.textContent = isAdmin() ? 'Admin' : 'Accountant';
+  badge.textContent = isMasterAdmin() ? 'Master Admin' : isAdmin() ? 'Admin' : 'Accountant';
   buildNav();
   loadTab('entry');
 }
@@ -21,7 +21,7 @@ function buildNav() {
     { id: 'receipts', label: '🧾 Receipts' },
     { id: 'heads', label: '📋 Heads' },
     { id: 'locations', label: '📍 Locations' },
-    { id: 'clerks', label: '👤 Accountants' },
+    { id: 'clerks', label: '👤 Users' },
     { id: 'reports', label: '📊 Reports' },
     { id: 'settings', label: '⚙ Settings' },
   ];

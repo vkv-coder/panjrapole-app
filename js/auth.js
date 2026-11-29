@@ -6,7 +6,11 @@ let currentUser = null;
 let currentProfile = null;
 
 function isAdmin() {
-  return !!(currentProfile && currentProfile.role === 'admin' && currentProfile.active);
+  return !!(currentProfile && (currentProfile.role === 'admin' || currentProfile.role === 'master_admin') && currentProfile.active);
+}
+
+function isMasterAdmin() {
+  return !!(currentProfile && currentProfile.role === 'master_admin' && currentProfile.active);
 }
 
 function isActiveUser() {

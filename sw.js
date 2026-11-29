@@ -1,4 +1,4 @@
-const CACHE_NAME = 'panjrapole-v2';
+const CACHE_NAME = 'panjrapole-v3';
 const SHELL_FILES = [
   '/index.html',
   '/signup.html',
