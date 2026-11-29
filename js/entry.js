@@ -75,6 +75,11 @@ async function renderEntry() {
     <div class="card">
       <div class="card-title">💳 Payment</div>
       <div class="form-group">
+        <label>Receipt Date</label>
+        <input type="date" id="e-receipt-date" value="${new Date().toISOString().slice(0, 10)}" />
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Leave as today unless this donation was actually received earlier and you're only entering it now — the receipt number still comes out as the next real number either way.</div>
+      </div>
+      <div class="form-group">
         <label>Payment Mode *</label>
         <select id="e-payment-mode" onchange="onPaymentModeChange()">
           <option value="cash">💵 Cash</option>
@@ -217,6 +222,7 @@ async function saveReceipt() {
   const email = document.getElementById('e-email').value.trim();
   const want80g = document.getElementById('e-want-80g').checked;
   const pan = document.getElementById('e-pan').value.trim().toUpperCase();
+  const receiptDate = document.getElementById('e-receipt-date').value || new Date().toISOString().slice(0, 10);
   const paymentMode = document.getElementById('e-payment-mode').value;
   const paymentRef = document.getElementById('e-payment-ref').value.trim();
   const chequeNo = document.getElementById('e-cheque-no').value.trim();
@@ -255,7 +261,7 @@ async function saveReceipt() {
       return;
     }
 
-    result = await db.rpc('pj_create_receipt', { p_receipt_date: new Date().toISOString().slice(0, 10), ...rpcArgs });
+    result = await db.rpc('pj_create_receipt', { p_receipt_date: receiptDate, ...rpcArgs });
     if (result.error) { showToast('Error: ' + result.error.message, 'error'); return; }
 
     const row = result.data && result.data[0];
@@ -322,6 +328,11 @@ async function editReceipt(receiptId) {
   const loc = entryLocationsById[r.location_id];
   document.getElementById('entry-card-title').textContent = `✎ Edit Receipt No. ${formatReceiptNo(loc && loc.prefix, r.receipt_no)}`;
   document.getElementById('e-location').value = r.location_id || '';
+  // Editing doesn't change the date a receipt was issued on — disabled
+  // (not just left at today's default) so it can't look editable here
+  // when changing it would silently have no effect.
+  const dateEl = document.getElementById('e-receipt-date');
+  if (dateEl) { dateEl.value = r.receipt_date || ''; dateEl.disabled = true; }
   document.getElementById('e-name').value = r.donor_name || '';
   document.getElementById('e-whatsapp').value = r.donor_whatsapp || '';
   document.getElementById('e-city').value = r.donor_city || '';
