@@ -74,7 +74,7 @@ async function doSignup() {
   }
 
   const { error: profileErr } = await db.from('pj_profiles').insert({
-    id: data.user.id, name, role: 'clerk', active: false
+    id: data.user.id, name, role: 'clerk', active: false, email
   });
   if (profileErr) { errEl.textContent = 'Error creating profile: ' + profileErr.message; return; }
 

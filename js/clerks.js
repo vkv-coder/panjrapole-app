@@ -55,7 +55,7 @@ async function loadClerksList() {
       </div>
       <div class="list-item-actions">
         ${isTargetMasterAdmin ? '' : canManage ? `
-          ${!p.active ? `<button class="btn-sm btn-accent" onclick="setProfile('${p.id}','${p.role}',true)">Activate</button>` : ''}
+          ${!p.active ? `<button class="btn-sm btn-accent" onclick="setProfile('${p.id}','${p.role}',true,true)">Activate</button>` : ''}
           ${p.active && p.id !== currentUser.id ? `<button class="btn-sm btn-danger" onclick="setProfile('${p.id}','${p.role}',false)">Deactivate</button>` : ''}
           ${p.role === 'clerk' && isMasterAdmin() ? `<button class="btn-sm btn-secondary" onclick="setProfile('${p.id}','admin',${p.active})">Make Admin</button>` : ''}
           ${p.role === 'admin' && p.id !== currentUser.id ? `<button class="btn-sm btn-secondary" onclick="setProfile('${p.id}','clerk',${p.active})">Make Accountant</button>` : ''}
@@ -65,9 +65,31 @@ async function loadClerksList() {
   `; }).join('');
 }
 
-async function setProfile(id, role, active) {
+async function setProfile(id, role, active, notifyActivation) {
   const { error } = await db.rpc('pj_admin_set_profile', { p_id: id, p_role: role, p_active: active });
   if (error) { showToast('Error: ' + error.message, 'error'); return; }
   showToast('Updated!', 'success');
+  if (notifyActivation) {
+    const { data: prof } = await db.from('pj_profiles').select('name,email').eq('id', id).single();
+    if (prof && prof.email) notifyUserActivated(prof.name, prof.email);
+  }
   await loadClerksList();
+}
+
+// Best-effort email to the clerk/admin letting them know their account is
+// now active — mirrors signup.html's notifyAdminNewSignup, same relay
+// worker, never blocks the activation if it fails.
+function notifyUserActivated(name, email) {
+  try {
+    fetch('https://telegram-notify.unigoods2026.workers.dev/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'sendEmail',
+        to: email,
+        subject: 'Your Panjrapole account is now active',
+        html: 'Hi ' + name + ',<br><br>Your Panjrapole donation-entry account has been activated. You can now log in and start recording donations.<br><br>— Shree Vadodara Panjrapole'
+      })
+    }).catch(() => {});
+  } catch (e) {}
 }
