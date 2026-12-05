@@ -10,10 +10,14 @@ let editingReceiptId = null; // non-null while editing an existing receipt
 
 async function renderEntry() {
   const content = document.getElementById('page-content');
-  const [{ data: heads }, { data: locations }] = await Promise.all([
+  const [{ data: heads, error: headsErr }, { data: locations, error: locErr }] = await Promise.all([
     db.from('pj_heads').select('*').eq('active', true).order('sort_order'),
     db.from('pj_locations').select('*').eq('active', true).order('sort_order')
   ]);
+  if (headsErr || locErr) {
+    content.innerHTML = `<div class="card"><p class="error-msg">Could not load the entry form — please try again.</p></div>`;
+    return;
+  }
   entryHeads = heads || [];
   entryLocations = locations || [];
   entryLocationsById = {};

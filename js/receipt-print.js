@@ -136,12 +136,13 @@ function buildReceiptHTML(receipt, items, headsById, org, location) {
 async function loadReceiptBundle(receiptId) {
   const { data: receipt, error: rErr } = await db.from('pj_receipts').select('*').eq('id', receiptId).single();
   if (rErr || !receipt) return null;
-  const { data: items } = await db.from('pj_receipt_items').select('*').eq('receipt_id', receiptId);
-  const { data: heads } = await db.from('pj_heads').select('*');
-  const { data: org } = await db.from('pj_settings').select('*').eq('id', 1).single();
-  const { data: location } = receipt.location_id
+  const { data: items, error: itemsErr } = await db.from('pj_receipt_items').select('*').eq('receipt_id', receiptId);
+  const { data: heads, error: headsErr } = await db.from('pj_heads').select('*');
+  const { data: org, error: orgErr } = await db.from('pj_settings').select('*').eq('id', 1).single();
+  const { data: location, error: locErr } = receipt.location_id
     ? await db.from('pj_locations').select('*').eq('id', receipt.location_id).single()
-    : { data: null };
+    : { data: null, error: null };
+  if (itemsErr || headsErr || orgErr || locErr) return null;
   const headsById = {};
   (heads || []).forEach(h => { headsById[h.id] = h; });
   return { receipt, items: items || [], headsById, org: org || {}, location: location || null };

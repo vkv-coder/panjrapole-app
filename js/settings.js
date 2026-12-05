@@ -12,8 +12,12 @@ async function renderSettings() {
     return;
   }
 
-  const { data: settings } = await db.from('pj_settings').select('*').eq('id', 1).single();
-  const { data: counter } = await db.from('pj_receipt_counter').select('*').eq('id', 1).single();
+  const { data: settings, error: settingsErr } = await db.from('pj_settings').select('*').eq('id', 1).single();
+  const { data: counter, error: counterErr } = await db.from('pj_receipt_counter').select('*').eq('id', 1).single();
+  if (settingsErr || counterErr) {
+    content.innerHTML = `<div class="card"><p class="error-msg">Could not load settings — please try again.</p></div>`;
+    return;
+  }
   const started = counter && counter.next_no !== null;
   const s = settings || {};
   settingsStartingNo = s.starting_receipt_no || null;
