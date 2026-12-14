@@ -1,7 +1,7 @@
 name: Supabase Keepalive
 on:
   schedule:
-    - cron: '0 4 * * 1,4'
+    - cron: '17 4 * * *'  # daily (was twice-weekly; GitHub's scheduler jitter/delay cost a real pause on 2026-12-14)
   workflow_dispatch:
 jobs:
   ping:
