@@ -396,21 +396,20 @@ $$;
 revoke all on function pj_update_settings(text,text,text,text,integer) from public;
 grant execute on function pj_update_settings(text,text,text,text,integer) to authenticated;
 
--- Admin-only: activate/deactivate a clerk, or promote to admin.
-create or replace function pj_admin_set_profile(p_id uuid, p_role text, p_active boolean)
-returns void
-language plpgsql security definer
-set search_path = public
-as $$
-begin
-  if not pj_is_admin() then raise exception 'Admin only.'; end if;
-  if p_role not in ('clerk','admin') then raise exception 'Invalid role.'; end if;
-  update pj_profiles set role = p_role, active = p_active where id = p_id;
-end;
-$$;
-
-revoke all on function pj_admin_set_profile(uuid,text,boolean) from public;
-grant execute on function pj_admin_set_profile(uuid,text,boolean) to authenticated;
+-- SUPERSEDED 2026-12-14 -- this block originally (re)created pj_admin_set_profile
+-- with NO protection against an admin promoting itself/another account to admin,
+-- or editing/demoting an existing admin or the Master Admin account.
+-- migration-6-master-admin.sql defines the real, current version (adds the
+-- Master-Admin-only gates on creating/touching an Admin, and forbids changing
+-- the Master Admin account at all) via CREATE OR REPLACE, so a normal
+-- schema.sql-then-all-migrations-in-order bootstrap already ends up secure.
+--
+-- Left intentionally empty here (rather than deleted) so this file still
+-- documents that pj_admin_set_profile exists and where its real definition
+-- lives, without schema.sql alone ever being able to (re)create the
+-- unprotected version on its own -- same convention as EPBL-JOB's
+-- 10_restore_admin_jobs.sql/12_restore_get_all_workers.sql. See
+-- migration-6-master-admin.sql for the live function body.
 
 -- Admin-only: today's and all-time total per head, for the Live dashboard.
 create or replace function pj_head_totals()
