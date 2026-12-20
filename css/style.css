@@ -187,8 +187,8 @@ body {
   border-color: var(--primary-light);
 }
 
-/* Location + Payment Mode: size to their content instead of stretching full-width */
-#e-location, #e-payment-mode { width: auto; min-width: 0; max-width: 100%; }
+/* Location + Payment Mode + Receipt Date: size to their content instead of stretching full-width */
+#e-location, #e-payment-mode, #e-receipt-date { width: auto; min-width: 0; max-width: 100%; }
 
 .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
