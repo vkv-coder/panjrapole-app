@@ -177,7 +177,7 @@ function renderCartList() {
   el.innerHTML = entryCart.map((row, i) => {
     const inKind = isInKindHead(row.head_id);
     return `
-    <div class="cart-row" style="flex-wrap:wrap;">
+    <div class="cart-row">
       <select class="cart-head-name" onchange="updateCartRow(${i},'head_id',this.value)">
         <option value="">-- Select Head --</option>
         ${entryHeads.map(h => `<option value="${h.id}" ${row.head_id === h.id ? 'selected' : ''}>${h.name}</option>`).join('')}

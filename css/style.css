@@ -306,7 +306,7 @@ body {
 /* ========== AMOUNT INPUT ========== */
 .amount-input-wrap { position: relative; }
 .amount-input-wrap::before { content: '₹'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--primary); font-size: 15px; }
-.amount-input-wrap input { padding-left: 28px !important; font-size: 18px !important; font-weight: 700 !important; }
+.amount-input-wrap input { width: 100%; min-width: 0; padding-left: 28px !important; font-size: 18px !important; font-weight: 700 !important; }
 
 /* ========== FOOTER (privacy / support / powered-by, on every page) ========== */
 .app-footer {
@@ -350,10 +350,12 @@ body {
 .anyapps-badge .accent { color: #FF6B35; }
 
 /* ========== CART (donation heads picked for this receipt) ========== */
-.cart-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.cart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .cart-row:last-child { border-bottom: none; }
-.cart-row .cart-head-name { flex: 1; font-size: 14px; }
-.cart-row .cart-amount { width: 120px; }
+.cart-row .cart-head-name { flex-basis: 100%; min-width: 0; font-size: 14px; }
+.cart-row .cart-amount { flex: 1 1 90px; min-width: 0; width: auto; }
+.cart-row .cart-unit { flex: 1 1 70px; min-width: 0; }
+.cart-row .btn-danger { flex-shrink: 0; }
 
 /* ========== RESPONSIVE ========== */
 @media (max-width: 600px) {
