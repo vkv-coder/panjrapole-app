@@ -138,8 +138,10 @@ function onPaymentModeChange() {
   if (refLabel) refLabel.textContent = 'Transaction / UPI Reference No. *';
 }
 
+const UNIT_LABELS = { nos: 'Nos', kg: 'Kg', ltr: 'Ltr' };
+
 function addCartRow() {
-  entryCart.push({ head_id: '', head_name: '', amount: '', remark: '' });
+  entryCart.push({ head_id: '', head_name: '', amount: '', remark: '', unit: '' });
   renderCartList();
 }
 
@@ -181,11 +183,18 @@ function renderCartList() {
         ${entryHeads.map(h => `<option value="${h.id}" ${row.head_id === h.id ? 'selected' : ''}>${h.name}</option>`).join('')}
       </select>
       <div class="amount-input-wrap cart-amount">
-        <input type="number" min="1" placeholder="${inKind ? 'Optional' : '0'}" value="${row.amount == null ? '' : row.amount}" oninput="updateCartRow(${i},'amount',this.value)" />
+        <input type="number" min="1" placeholder="${inKind ? 'Qty' : '0'}" value="${row.amount == null ? '' : row.amount}" oninput="updateCartRow(${i},'amount',this.value)" />
       </div>
+      ${inKind ? `
+      <select class="cart-unit" style="flex-basis:90px;" onchange="updateCartRow(${i},'unit',this.value)">
+        <option value="" ${!row.unit ? 'selected' : ''}>-- Unit --</option>
+        <option value="nos" ${row.unit === 'nos' ? 'selected' : ''}>Nos</option>
+        <option value="kg" ${row.unit === 'kg' ? 'selected' : ''}>Kg</option>
+        <option value="ltr" ${row.unit === 'ltr' ? 'selected' : ''}>Ltr</option>
+      </select>` : ''}
       <button class="btn-sm btn-danger" onclick="removeCartRow(${i})">✕</button>
-      <input type="text" placeholder="${inKind ? 'Item Name * (e.g. 2 bags wheat)' : 'Remark (optional)'}" value="${row.remark || ''}" style="flex-basis:100%;margin-top:6px;padding:8px 10px;border:1.5px solid ${inKind ? 'var(--primary-light)' : 'var(--border)'};border-radius:8px;font-size:13px;" oninput="updateCartRow(${i},'remark',this.value)" />
-      ${inKind ? '<div style="flex-basis:100%;font-size:11px;color:var(--text-muted);">In Kind — item name only, not counted in any total.</div>' : ''}
+      <input type="text" placeholder="${inKind ? 'Item Name * (e.g. wheat bags)' : 'Remark (optional)'}" value="${row.remark || ''}" style="flex-basis:100%;margin-top:6px;padding:8px 10px;border:1.5px solid ${inKind ? 'var(--primary-light)' : 'var(--border)'};border-radius:8px;font-size:13px;" oninput="updateCartRow(${i},'remark',this.value)" />
+      ${inKind ? '<div style="flex-basis:100%;font-size:11px;color:var(--text-muted);">Goods donation — quantity + unit, not counted in any rupee total.</div>' : ''}
     </div>
   `; }).join('');
   renderCartTotalOnly();
@@ -204,14 +213,16 @@ function buildItemsPayload() {
   for (const row of entryCart) {
     if (!row.head_id) continue;
     if (isInKindHead(row.head_id)) {
-      if (!(row.remark || '').trim()) return 'Enter the item name for each In Kind donation';
+      if (!(row.remark || '').trim()) return 'Enter the item name for each goods donation';
       const amt = parseFloat(row.amount);
-      items.push({ head_id: row.head_id, amount: (amt > 0 ? amt : null), remark: row.remark.trim() });
+      if (!amt || amt <= 0) return 'Enter the quantity for each goods donation';
+      if (!row.unit) return 'Select a unit (Nos/Kg/Ltr) for each goods donation';
+      items.push({ head_id: row.head_id, amount: amt, remark: row.remark.trim(), unit: row.unit });
       continue;
     }
     const amt = parseFloat(row.amount);
     if (!amt || amt <= 0) continue;
-    items.push({ head_id: row.head_id, amount: amt, remark: (row.remark || '').trim() || null });
+    items.push({ head_id: row.head_id, amount: amt, remark: (row.remark || '').trim() || null, unit: null });
   }
   return items;
 }
@@ -354,7 +365,7 @@ async function editReceipt(receiptId) {
   document.getElementById('e-save-btn').textContent = '💾 Update Receipt';
   document.getElementById('e-cancel-edit').style.display = 'block';
 
-  entryCart = (items || []).map(it => ({ head_id: it.head_id, head_name: '', amount: it.amount, remark: it.remark || '' }));
+  entryCart = (items || []).map(it => ({ head_id: it.head_id, head_name: '', amount: it.amount, remark: it.remark || '', unit: it.unit || '' }));
   renderCartList();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

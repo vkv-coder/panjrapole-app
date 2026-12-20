@@ -90,13 +90,24 @@ function buildReceiptHTML(receipt, items, headsById, org, location) {
   const dateStr = new Date(receipt.receipt_date).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const total = parseFloat(receipt.total_amount);
   const receiptNoDisplay = formatReceiptNo(location && location.prefix, receipt.receipt_no);
-  const tableRows = items.map((it, i) => `
+  const tableRows = items.map((it, i) => {
+    const head = headsById[it.head_id];
+    let amountCell;
+    if (it.amount == null) {
+      amountCell = '—';
+    } else if (head && head.is_in_kind) {
+      amountCell = parseFloat(it.amount).toLocaleString('en-IN') + (it.unit ? ' ' + (UNIT_LABELS[it.unit] || it.unit) : '');
+    } else {
+      amountCell = '₹ ' + parseFloat(it.amount).toLocaleString('en-IN');
+    }
+    return `
     <tr>
       <td style="text-align:center;color:#888;">${i + 1}</td>
-      <td>${(headsById[it.head_id] && headsById[it.head_id].name) || 'Head'}</td>
-      <td>${it.amount == null ? '—' : '₹ ' + parseFloat(it.amount).toLocaleString('en-IN')}</td>
+      <td>${(head && head.name) || 'Head'}</td>
+      <td>${amountCell}</td>
       <td style="font-size:10.5px;color:#666;">${it.remark || ''}</td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 
   const pan = (receipt.donor_pan || '').toUpperCase();
 

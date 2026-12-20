@@ -87,7 +87,8 @@ async function runReport() {
       const isInKind = !!(head && head.is_in_kind);
       reportRows.push({
         receipt_no_display: receiptNoDisplay, date: r.receipt_date, donor_name: r.donor_name, city: r.donor_city,
-        location_name: locName, head_name: headName, amount: amt, payment_mode: r.payment_mode, remark: it.remark || '', is_in_kind: isInKind
+        location_name: locName, head_name: headName, amount: amt, payment_mode: r.payment_mode, remark: it.remark || '',
+        is_in_kind: isInKind, unit: it.unit || ''
       });
       // In Kind heads never count toward any total - item name only.
       if (!isInKind && amt) {
@@ -156,7 +157,11 @@ function downloadReportExcel() {
   if (reportRows.length === 0) { showToast('Run a report first', 'error'); return; }
 
   const detailRows = [['Receipt No', 'Date', 'Location', 'Donor', 'City', 'Head', 'Amount', 'Payment Mode', 'Remark']];
-  reportRows.forEach(r => detailRows.push([r.receipt_no_display, r.date, r.location_name, r.donor_name, r.city, r.head_name, r.amount, r.payment_mode, r.remark]));
+  reportRows.forEach(r => {
+    const unitLabel = r.unit ? (UNIT_LABELS[r.unit] || r.unit) : '';
+    const remarkWithUnit = (r.is_in_kind && unitLabel) ? `${r.remark} — ${r.amount} ${unitLabel}` : r.remark;
+    detailRows.push([r.receipt_no_display, r.date, r.location_name, r.donor_name, r.city, r.head_name, r.amount, r.payment_mode, remarkWithUnit]);
+  });
   const wsDetail = XLSX.utils.aoa_to_sheet(detailRows);
   wsDetail['!cols'] = [{ wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 22 }, { wch: 16 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 24 }];
 
