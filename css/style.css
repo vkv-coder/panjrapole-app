@@ -352,9 +352,9 @@ body {
 /* ========== CART (donation heads picked for this receipt) ========== */
 .cart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .cart-row:last-child { border-bottom: none; }
-.cart-row .cart-head-name { flex-basis: 100%; min-width: 0; font-size: 14px; }
-.cart-row .cart-amount { flex: 1 1 90px; min-width: 0; width: auto; }
-.cart-row .cart-unit { flex: 1 1 70px; min-width: 0; }
+.cart-row .cart-head-name { flex: 0 1 auto; min-width: 0; max-width: 100%; font-size: 14px; }
+.cart-row .cart-amount { flex: 0 1 110px; min-width: 0; width: auto; }
+.cart-row .cart-unit { flex: 0 1 80px; min-width: 0; }
 .cart-row .btn-danger { flex-shrink: 0; }
 
 /* ========== RESPONSIVE ========== */
